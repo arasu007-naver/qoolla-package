@@ -92,6 +92,19 @@
 - **getChaptersOfSubject**: `src/subjects.ts` — 과목의 단원 조회 (async)
 - **getConceptsInChapter**: `src/subjects.ts` — 단원의 개념 조회 (async)
 
+### MathJax HTML 변환기 (`export *` from mathjax-html)
+- **ImageWidthRole**: `src/mathjax-html.ts` — 타입 `"body" | "solution"`
+- **BLOCK_IMAGE_WIDTH_PX**: `src/mathjax-html.ts` — 비인라인 이미지 역할별 표준 너비 상수 (`{ body: 960, solution: 420 }`)
+- **MathJaxHtmlOptions**: `src/mathjax-html.ts` — 변환 옵션 타입 (`imageRole?`, `preserveLineBreaks?`)
+- **encodeMarkdownImageUrls**: `src/mathjax-html.ts` — `encodeMarkdownImageUrls(md): string` — Markdown 이미지 URL 내 미인코딩 괄호 `(` `)` → `%28` `%29` 인코딩
+- **sanitizeTexForMathJax**: `src/mathjax-html.ts` — `sanitizeTexForMathJax(tex): string` — TeX 수식 내 `\lcm`, `\left<`/`\right>`, `<`/`>` → `\lt `/`\gt ` 정규화
+- **normalizeLatexDelimitersForMarkdown**: `src/mathjax-html.ts` — `normalizeLatexDelimitersForMarkdown(md): string` — 코드 블록 제외 `\[...\]`/`\(...\)` → `$$...$$`/`$...$` 정규화
+- **preprocessMarkdownForMathJax**: `src/mathjax-html.ts` — `preprocessMarkdownForMathJax(md): string` — `\begin{figure}` 제거, 이미지 URL 인코딩, 4칸 들여쓰기 정규화, 단독 이미지 분리, `\lcm`·`$$` 정규화
+- **applyNonInlineImageWidths**: `src/mathjax-html.ts` — `applyNonInlineImageWidths(html, role?): string` — HTML 내 비인라인 `<img>`에 역할별 표준 너비 적용
+- **replaceRawMarkdownImagesInHtml**: `src/mathjax-html.ts` — `replaceRawMarkdownImagesInHtml(html, role?): string` — HTML 내 잔여 `![alt](url)`을 `<img>`로 치환 후 너비 규칙 적용
+- **markdownToMathJaxHtml**: `src/mathjax-html.ts` — `markdownToMathJaxHtml(md, opts?): string` — 무의존성 Markdown+LaTeX(또는 기존 HTML) → MathJaxWrapper 호환 HTML 변환
+- **markdownInlineToMathJaxHtml**: `src/mathjax-html.ts` — `markdownInlineToMathJaxHtml(md, opts?): string` — 단일 줄 제목/단답용 인라인 HTML 변환(바깥 `<div>` 제거)
+
 ## 내부 모듈
 - **script JSON 파서**: `src/index.ts` — parseDocument / parseRawDocument / isValidCut
 - **asArray**: `src/index.ts` — 내부 헬퍼(비배열 → 빈 배열, null 제거)

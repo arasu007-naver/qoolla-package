@@ -172,6 +172,52 @@ const chapter = getMathChapterById(21); // { id: 21, title: "순열과 조합(II
 
 // 6. 수능 계열/선택과목 목록 조회
 const majors = getMathMajors(); // [ { value: "A", label: "문과" }, ... ]
+
+⑥ Markdown + LaTeX → MathJaxWrapper HTML 변환기 (v1.7.0, 무의존성)
+런타임 의존성 없이 React Native, Next.js 브라우저, Node.js 서버 어디서나 동일한 결과로 Markdown + LaTeX 문자열(또는 기존 HTML)을 MathJaxWrapper 호환 HTML로 변환합니다.
+- 수식 내부 `<`, `>` → `\lt `, `\gt ` 및 `\left<`, `\right>` → `\left\langle `, `\right\rangle `, `\lcm{...}` 매크로 안전 치환
+- `\[...\]`, `\(...\)` 구분자 정규화 (코드 블록·인라인 코드 보호)
+- 비인라인(블록) 이미지 표준 너비 적용 (`body`: `960px`, `solution`: `420px`, 문장 중간 인라인 이미지는 강제 너비 미적용)
+- 기존 HTML(`<div>`, `<p>`, `<img>` 등)이 입력되면 태그를 보존한 채 수식과 잔여 Markdown 이미지만 정규화
+
+```typescript
+import {
+  BLOCK_IMAGE_WIDTH_PX,
+  applyNonInlineImageWidths,
+  encodeMarkdownImageUrls,
+  markdownInlineToMathJaxHtml,
+  markdownToMathJaxHtml,
+  normalizeLatexDelimitersForMarkdown,
+  preprocessMarkdownForMathJax,
+  replaceRawMarkdownImagesInHtml,
+  sanitizeTexForMathJax,
+  type ImageWidthRole,
+  type MathJaxHtmlOptions,
+} from "@qoolla/script-parser";
+
+// 1. 문제 본문 (비인라인 이미지 width:960px, 단일 줄바꿈 <br /> 유지)
+const problemHtml = markdownToMathJaxHtml(
+  "**문제.** $0 < a < b$일 때 \\(x^2 < a^2\\)을 푸시오.\n![](https://example.com/fig(1).png)",
+  { imageRole: "body" }
+);
+
+// 2. 풀이 (비인라인 이미지 width:420px)
+const solutionHtml = markdownToMathJaxHtml(
+  "인수분해하면\n$(x-a)(x+a) < 0$이다.\n![](https://example.com/sol.png)",
+  { imageRole: "solution", preserveLineBreaks: true }
+);
+
+// 3. 단답/제목 인라인 변환 (바깥 <div> 제거)
+const answerHtml = markdownInlineToMathJaxHtml("$a < x < b$", { imageRole: "solution" });
+
+// 4. 저수준 유틸리티 단독 사용
+const safeTex = sanitizeTexForMathJax("a < b"); // "a \\lt  b"
+const normalizedMd = normalizeLatexDelimitersForMarkdown("\\(a<b\\)"); // "$a<b$"
+const preMd = preprocessMarkdownForMathJax(normalizedMd);
+const encodedMd = encodeMarkdownImageUrls("![](https://example.com/a(1).png)");
+const fixedHtml = replaceRawMarkdownImagesInHtml("<div>![fig](https://example.com/f.png)</div>", "body");
+const sizedHtml = applyNonInlineImageWidths(fixedHtml, "solution");
+```
 3. 패키지 의존성 추가 방법 (GitHub 직접 참조)
 
 로컬 상대경로(`file:../...`) 대신 GitHub 리포지토리를 직접 참조합니다.
